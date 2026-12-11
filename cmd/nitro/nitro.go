@@ -39,6 +39,7 @@ import (
 	"github.com/ethereum/go-ethereum/log"
 	"github.com/ethereum/go-ethereum/node"
 
+	"github.com/offchainlabs/nitro/agg"
 	"github.com/offchainlabs/nitro/arbnode"
 	nitroversionalerter "github.com/offchainlabs/nitro/arbnode/nitro-version-alerter"
 	"github.com/offchainlabs/nitro/arbnode/parent"
@@ -594,6 +595,12 @@ func mainImpl() int {
 		// execution node stops this blockchain's background workers, so a
 		// lifecycle does it before the database goes away.
 		stack.RegisterLifecycle(blockchainStopper{l2BlockChain})
+	}
+	if nodeConfig.Agg.Enable {
+		if err := agg.Attach(stack, l2BlockChain, &nodeConfig.Agg); err != nil {
+			log.Error("failed to attach agg", "err", err)
+			return 1
+		}
 	}
 	consensusNode, err = arbnode.CreateConsensusNode(
 		ctx,

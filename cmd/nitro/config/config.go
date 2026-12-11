@@ -21,6 +21,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/rawdb"
 	"github.com/ethereum/go-ethereum/log"
 
+	"github.com/offchainlabs/nitro/agg"
 	"github.com/offchainlabs/nitro/arbnode"
 	nitroversionalerter "github.com/offchainlabs/nitro/arbnode/nitro-version-alerter"
 	blocksreexecutor "github.com/offchainlabs/nitro/blocks_reexecutor"
@@ -60,6 +61,7 @@ type NodeConfig struct {
 	BlocksReExecutor       blocksreexecutor.Config          `koanf:"blocks-reexecutor"`
 	EnsureRollupDeployment bool                             `koanf:"ensure-rollup-deployment" reload:"hot"`
 	VersionAlerter         nitroversionalerter.ClientConfig `koanf:"version-alerter" reload:"hot"`
+	Agg                    agg.Config                       `koanf:"agg"`
 }
 
 var NodeConfigDefault = NodeConfig{
@@ -87,6 +89,7 @@ var NodeConfigDefault = NodeConfig{
 	BlocksReExecutor:       blocksreexecutor.DefaultConfig,
 	EnsureRollupDeployment: true,
 	VersionAlerter:         nitroversionalerter.DefaultClientConfig,
+	Agg:                    agg.ConfigDefault,
 }
 
 func (c *NodeConfig) ResolveDirectoryNames() error {
@@ -197,6 +200,7 @@ func NodeConfigAddOptions(f *pflag.FlagSet) {
 	genericconf.ConfConfigAddOptions("conf", f)
 	arbnode.ConfigAddOptions("node", f, true, true)
 	gethexec.ConfigAddOptions("execution", f)
+	agg.ConfigAddOptions("agg", f)
 	valnode.ValidationConfigAddOptions("validation", f)
 	conf.L1ConfigAddOptions("parent-chain", f)
 	conf.L2ConfigAddOptions("chain", f)
